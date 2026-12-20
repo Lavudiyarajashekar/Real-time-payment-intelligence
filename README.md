@@ -1,5 +1,11 @@
 # Real-Time Payment Risk & Transaction Intelligence Platform
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Render-22c55e?style=for-the-badge)](https://payment-intelligence-dashboard-xv9h.onrender.com/)
+[![CI](https://github.com/Lavudiyarajashekar/Dataengineer_project/actions/workflows/ci.yml/badge.svg)](https://github.com/Lavudiyarajashekar/Dataengineer_project/actions/workflows/ci.yml)
+
+**Live Dashboard:** https://payment-intelligence-dashboard-xv9h.onrender.com/  
+**API Docs (Swagger):** https://payment-intelligence-dashboard-xv9h.onrender.com/docs
+
 An end-to-end, production-style data engineering platform for processing payment transactions in real time using **Apache Kafka, Apache Spark Structured Streaming, Snowflake, Docker, Python, and SQL**.
 
 The project simulates payment activity, validates and processes events through a stateful streaming pipeline, handles malformed and late-arriving data, generates real-time behavioral metrics, loads data into Snowflake through Kafka Connect and Snowpipe Streaming, and maintains analytics-ready Customer, Merchant, and Payment Risk marts through incremental warehouse processing.
