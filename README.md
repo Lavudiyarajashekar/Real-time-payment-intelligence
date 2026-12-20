@@ -1,7 +1,7 @@
 # Real-Time Payment Risk & Transaction Intelligence Platform
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Render-22c55e?style=for-the-badge)](https://payment-intelligence-dashboard-xv9h.onrender.com/)
-[![CI](https://github.com/Lavudiyarajashekar/Dataengineer_project/actions/workflows/ci.yml/badge.svg)](https://github.com/Lavudiyarajashekar/Dataengineer_project/actions/workflows/ci.yml)
+[![CI](https://github.com/Lavudiyarajashekar/Real-time-payment-intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/Lavudiyarajashekar/Real-time-payment-intelligence/actions/workflows/ci.yml)
 
 **Live Dashboard:** https://payment-intelligence-dashboard-xv9h.onrender.com/  
 **API Docs (Swagger):** https://payment-intelligence-dashboard-xv9h.onrender.com/docs
@@ -131,7 +131,7 @@ It includes:
 # Repository Structure
 
 ```text
-Dataengineer_project/
+Real-time-payment-intelligence/
 │
 ├── producer/
 │   ├── payment_simulator.py
