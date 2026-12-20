@@ -7,56 +7,119 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg: #0b1020;
-      --panel: #121a30;
-      --panel-alt: #17213d;
-      --border: #243255;
-      --text: #e6ecf8;
-      --muted: #93a4c8;
-      --accent: #38bdf8;
-      --green: #22c55e;
-      --amber: #f59e0b;
-      --red: #ef4444;
-      --purple: #a78bfa;
+      --bg: #ffffff;
+      --surface: rgba(255, 255, 255, 0.9);
+      --surface-solid: #ffffff;
+      --surface-muted: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-soft: rgba(37, 99, 235, 0.08);
+      --green: #059669;
+      --green-soft: rgba(5, 150, 105, 0.1);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.1);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.09);
+      --indigo: #4f46e5;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.05);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    html, body {
+      min-height: 100%;
+    }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: radial-gradient(circle at top right, #162244 0%, var(--bg) 52%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
       color: var(--text);
-      min-height: 100vh;
-      line-height: 1.45;
+      line-height: 1.5;
+      position: relative;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle transparent repeating transaction-symbol watermark layer */
+    .tx-watermark-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220' fill='none'%3E%3Cg stroke='%232563eb' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' opacity='0.055'%3E%3C!-- Exchange arrows --%3E%3Cpath d='M36 52h36m0 0-8-8m8 8-8 8'/%3E%3Cpath d='M72 68H36m0 0 8-8m-8 8 8 8'/%3E%3C!-- Subtle card icon --%3E%3Crect x='134' y='34' width='48' height='32' rx='5'/%3E%3Cline x1='134' y1='45' x2='182' y2='45'/%3E%3Cline x1='142' y1='56' x2='156' y2='56'/%3E%3C!-- Currency circle --%3E%3Ccircle cx='54' cy='158' r='19'/%3E%3Cpath d='M54 146v24'/%3E%3Cpath d='M60 152.5c0-2.5-2.7-4-6-4s-6 1.5-6 4 2.7 3.7 6 4.5 6 2 6 4.5-2.7 4-6 4-6-1.5-6-4'/%3E%3C!-- Ledger flow arrows --%3E%3Ccircle cx='144' cy='150' r='5'/%3E%3Ccircle cx='182' cy='174' r='5'/%3E%3Cpath d='M149 152c14 3 16 14 28 20'/%3E%3Cpath d='M171 174l6-1-2-6'/%3E%3C/g%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 220px 220px;
+    }
+
+    /* Large centered transparent hero transaction emblem */
+    .tx-watermark-emblem {
+      position: fixed;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: min(640px, 86vw);
+      height: min(640px, 86vw);
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.032;
+      color: #0f172a;
     }
 
     .container {
-      max-width: 1360px;
+      position: relative;
+      z-index: 1;
+      max-width: 1320px;
       margin: 0 auto;
-      padding: 20px 20px 44px;
+      padding: 28px 24px 48px;
     }
 
+    /* Header */
     header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 14px;
-      padding-bottom: 18px;
+      gap: 16px;
+      padding-bottom: 22px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 18px;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.12), rgba(79, 70, 229, 0.08));
+      border: 1px solid rgba(37, 99, 235, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      flex-shrink: 0;
     }
 
     .title-block h1 {
-      font-size: 1.45rem;
+      font-size: 1.4rem;
       font-weight: 700;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.025em;
+      color: var(--text);
     }
 
     .title-block p {
       color: var(--muted);
-      font-size: 0.9rem;
-      margin-top: 3px;
+      font-size: 0.88rem;
+      margin-top: 2px;
     }
 
     .header-actions {
@@ -70,21 +133,21 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      background: rgba(34, 197, 94, 0.14);
-      border: 1px solid rgba(34, 197, 94, 0.4);
-      color: #86efac;
+      background: var(--green-soft);
+      border: 1px solid rgba(5, 150, 105, 0.24);
+      color: var(--green);
       font-size: 0.78rem;
       font-weight: 600;
-      padding: 5px 11px;
+      padding: 6px 12px;
       border-radius: 999px;
     }
 
     .live-dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: var(--green);
-      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.25);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.2);
       animation: pulse 2s infinite;
     }
 
@@ -93,63 +156,99 @@
       50% { opacity: 0.45; }
     }
 
+    /* Buttons */
     .btn {
-      background: var(--panel-alt);
-      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-solid);
+      color: var(--text-secondary);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 0.82rem;
+      border-radius: 9px;
+      padding: 7px 13px;
+      font-size: 0.81rem;
       font-weight: 600;
       cursor: pointer;
       text-decoration: none;
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.08s ease;
     }
 
     .btn:hover {
-      border-color: var(--accent);
-      background: #1d2b50;
+      border-color: var(--border-strong);
+      background: var(--surface-muted);
+      color: var(--text);
     }
 
     .btn:active { transform: translateY(1px); }
 
     .btn-primary {
-      background: rgba(56, 189, 248, 0.16);
-      border-color: rgba(56, 189, 248, 0.55);
-      color: #bae6fd;
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      color: #ffffff;
     }
 
     .btn-warn {
-      background: rgba(245, 158, 11, 0.14);
-      border-color: rgba(245, 158, 11, 0.5);
-      color: #fde68a;
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #b45309;
+    }
+
+    .btn-warn:hover {
+      background: #fef3c7;
+      border-color: #fcd34d;
+      color: #92400e;
     }
 
     .btn-danger {
-      background: rgba(239, 68, 68, 0.14);
-      border-color: rgba(239, 68, 68, 0.5);
-      color: #fecaca;
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #b91c1c;
     }
 
+    .btn-danger:hover {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+
+    /* Event simulator bar */
     .sim-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      background: var(--panel);
+      gap: 12px;
+      background: var(--surface);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 18px;
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
     }
 
-    .sim-bar .label {
-      color: var(--muted);
-      font-size: 0.82rem;
-      font-weight: 600;
+    .sim-meta .label {
+      display: block;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
+    }
+
+    .toast {
+      font-size: 0.79rem;
+      color: var(--muted);
+      margin-top: 2px;
+      min-height: 1.2em;
     }
 
     .sim-buttons {
@@ -158,99 +257,136 @@
       gap: 8px;
     }
 
+    /* Pipeline stage strip */
     .pipeline-strip {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
       margin-bottom: 18px;
     }
 
     .stage-card {
-      background: var(--panel);
+      background: var(--surface);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
+      border-radius: 13px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
       position: relative;
       overflow: hidden;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .stage-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
     }
 
     .stage-card::before {
       content: "";
       position: absolute;
-      inset: 0 auto 0 0;
-      width: 3px;
-      background: var(--accent);
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: var(--primary);
+      opacity: 0.85;
     }
 
-    .stage-card.dlq::before { background: var(--red); }
-    .stage-card.late::before { background: var(--amber); }
-    .stage-card.dedup::before { background: var(--purple); }
+    .stage-card.dedup::before { background: var(--indigo); }
     .stage-card.silver::before { background: var(--green); }
+    .stage-card.late::before { background: var(--amber); }
+    .stage-card.dlq::before { background: var(--red); }
+
+    .stage-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
 
     .stage-name {
-      font-size: 0.72rem;
+      font-size: 0.71rem;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       color: var(--muted);
     }
 
+    .stage-icon {
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+    }
+
     .stage-val {
-      font-size: 1.35rem;
+      font-size: 1.5rem;
       font-weight: 700;
-      margin-top: 3px;
+      color: var(--text);
+      margin-top: 6px;
+      letter-spacing: -0.025em;
+      font-variant-numeric: tabular-nums;
     }
 
     .stage-sub {
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       color: var(--muted);
       margin-top: 2px;
     }
 
+    /* KPI row */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
     }
 
     .kpi-card {
-      background: var(--panel);
+      background: var(--surface);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 15px 16px;
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
     }
 
     .kpi-label {
       color: var(--muted);
-      font-size: 0.8rem;
-      font-weight: 500;
+      font-size: 0.81rem;
+      font-weight: 600;
     }
 
     .kpi-value {
-      font-size: 1.55rem;
+      font-size: 1.7rem;
       font-weight: 700;
-      margin-top: 4px;
-      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-top: 5px;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
     }
 
+    .kpi-value.danger { color: var(--red); }
+
     .kpi-meta {
-      font-size: 0.76rem;
+      font-size: 0.77rem;
       color: var(--muted);
       margin-top: 4px;
     }
 
+    /* Charts */
     .charts-grid {
       display: grid;
       grid-template-columns: 2fr 1fr;
-      gap: 14px;
+      gap: 16px;
       margin-bottom: 18px;
     }
 
     .charts-grid-secondary {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      margin-bottom: 18px;
+      gap: 16px;
+      margin-bottom: 20px;
     }
 
     @media (max-width: 960px) {
@@ -260,10 +396,13 @@
     }
 
     .panel {
-      background: var(--panel);
+      background: var(--surface);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
     }
 
     .panel-header {
@@ -271,47 +410,60 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 12px;
+      margin-bottom: 14px;
     }
 
     .panel-title {
-      font-size: 0.96rem;
-      font-weight: 600;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
     }
 
     .panel-sub {
       color: var(--muted);
-      font-size: 0.78rem;
+      font-size: 0.79rem;
+      margin-top: 1px;
     }
 
     .chart-wrap {
       position: relative;
-      height: 230px;
+      height: 240px;
       width: 100%;
     }
 
+    /* Tabs & filters */
     .tabs {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
+      background: var(--surface-muted);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
     }
 
     .tab {
       background: transparent;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      border-radius: 8px;
+      border: none;
+      color: var(--text-secondary);
+      border-radius: 7px;
       padding: 6px 12px;
       font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .tab:hover {
+      color: var(--text);
     }
 
     .tab.active {
-      background: rgba(56, 189, 248, 0.16);
-      border-color: var(--accent);
-      color: var(--text);
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
     }
 
     .filter-row {
@@ -322,20 +474,24 @@
     }
 
     select {
-      background: var(--panel-alt);
+      background: #ffffff;
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 6px 10px;
       font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
     }
 
+    /* Tables */
     .table-wrap {
       overflow-x: auto;
-      max-height: 410px;
+      max-height: 430px;
       overflow-y: auto;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.94);
     }
 
     table {
@@ -345,82 +501,124 @@
     }
 
     th, td {
-      padding: 9px 11px;
+      padding: 10px 13px;
       text-align: left;
-      border-bottom: 1px solid rgba(36, 50, 85, 0.7);
+      border-bottom: 1px solid #f1f5f9;
       white-space: nowrap;
+      vertical-align: middle;
     }
 
     th {
       position: sticky;
       top: 0;
-      background: #16213d;
+      background: #f8fafc;
       color: var(--muted);
-      font-size: 0.74rem;
+      font-size: 0.72rem;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border);
       z-index: 1;
     }
 
-    tr:hover td {
-      background: rgba(56, 189, 248, 0.05);
+    tbody tr:last-child td { border-bottom: none; }
+
+    tbody tr:hover td {
+      background: #f8fafc;
     }
 
     .badge {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
       padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 700;
+      letter-spacing: 0.02em;
     }
 
-    .badge-high { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
-    .badge-medium { background: rgba(245, 158, 11, 0.18); color: #fde68a; }
-    .badge-low { background: rgba(34, 197, 94, 0.16); color: #86efac; }
-    .badge-info { background: rgba(56, 189, 248, 0.16); color: #bae6fd; }
+    .badge-high { background: var(--red-soft); color: var(--red); }
+    .badge-medium { background: var(--amber-soft); color: var(--amber); }
+    .badge-low { background: var(--green-soft); color: var(--green); }
+    .badge-info { background: var(--primary-soft); color: var(--primary); }
 
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem; }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.77rem;
+      color: var(--text-secondary);
+    }
 
-    .toast {
-      font-size: 0.78rem;
-      color: #86efac;
-      min-height: 1.2em;
+    .oos-text {
+      color: var(--amber);
+      font-weight: 600;
     }
 
     footer {
-      margin-top: 22px;
+      margin-top: 26px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
       text-align: center;
       color: var(--muted);
-      font-size: 0.78rem;
+      font-size: 0.79rem;
     }
-    footer a { color: var(--accent); text-decoration: none; }
+    footer strong { color: var(--text-secondary); }
   </style>
 </head>
 <body>
+  <!-- Repeating transparent transaction symbol pattern -->
+  <div class="tx-watermark-layer" aria-hidden="true"></div>
+
+  <!-- Large transparent centered transaction flow emblem -->
+  <svg class="tx-watermark-emblem" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+    <circle cx="200" cy="200" r="168" stroke="currentColor" stroke-width="5" stroke-dasharray="14 10" />
+    <circle cx="200" cy="200" r="126" stroke="currentColor" stroke-width="4" />
+    <!-- Bidirectional payment transfer arrows -->
+    <path d="M118 168h158m0 0-34-34m34 34-34 34" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M282 232H124m0 0 34-34m-34 34 34 34" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+    <!-- Central node accents -->
+    <circle cx="200" cy="74" r="10" fill="currentColor" />
+    <circle cx="200" cy="326" r="10" fill="currentColor" />
+  </svg>
+
   <div class="container">
     <header>
-      <div class="title-block">
-        <h1>Real-Time Payment Risk &amp; Transaction Intelligence</h1>
-        <p>Live streaming simulator mirroring Apache Kafka &rarr; Spark Structured Streaming &rarr; Snowflake marts</p>
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 7h11m0 0-3.5-3.5M18 7l-3.5 3.5" />
+            <path d="M17 17H6m0 0 3.5-3.5M6 17l3.5 3.5" />
+          </svg>
+        </div>
+        <div class="title-block">
+          <h1>Real-Time Payment Risk &amp; Transaction Intelligence</h1>
+          <p>Live streaming console mirroring Apache Kafka &rarr; Spark Structured Streaming &rarr; Snowflake marts</p>
+        </div>
       </div>
       <div class="header-actions">
         <span class="live-pill"><span class="live-dot"></span><span id="runIdLabel">LIVE</span></span>
-        <a class="btn" href="/api/export/risk.csv">Export Risk CSV</a>
+        <a class="btn" href="/api/export/risk.csv">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          Export Risk CSV
+        </a>
         <a class="btn" href="/docs" target="_blank" rel="noopener">OpenAPI Docs</a>
       </div>
     </header>
 
     <div class="sim-bar">
-      <div>
-        <span class="label">Inject Test Events</span>
-        <div class="toast" id="simToast">Ready &mdash; auto-stream runs every few seconds</div>
+      <div class="sim-meta">
+        <span class="label">Simulate Pipeline Events</span>
+        <div class="toast" id="simToast">Ready &mdash; auto-stream injects new transactions every few seconds</div>
       </div>
       <div class="sim-buttons">
         <button class="btn btn-primary" onclick="inject('auto', 10)">+10 Mixed Burst</button>
         <button class="btn" onclick="inject('normal', 1)">+ Normal Tx</button>
         <button class="btn" onclick="inject('duplicate', 1)">+ Duplicate</button>
         <button class="btn btn-warn" onclick="inject('late', 1)">+ Late Event</button>
-        <button class="btn btn-danger" onclick="inject('invalid', 1)">+ Business Invalid</button>
+        <button class="btn btn-danger" onclick="inject('invalid', 1)">+ Invalid</button>
         <button class="btn btn-danger" onclick="inject('malformed', 1)">+ Malformed JSON</button>
         <button class="btn btn-danger" onclick="inject('unknown_ref', 1)">+ Unknown Customer</button>
       </div>
@@ -428,33 +626,63 @@
 
     <section class="pipeline-strip">
       <div class="stage-card">
-        <div class="stage-name">transactions.raw</div>
-        <div class="stage-val" id="stRaw">0</div>
+        <div class="stage-top">
+          <span class="stage-name">transactions.raw</span>
+          <span class="stage-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m0 0-5-5m5 5-5 5"/></svg>
+          </span>
+        </div>
+        <div class="stage-val" id="stRaw">&mdash;</div>
         <div class="stage-sub">Kafka ingested</div>
       </div>
       <div class="stage-card">
-        <div class="stage-name">transactions.valid</div>
-        <div class="stage-val" id="stValid">0</div>
+        <div class="stage-top">
+          <span class="stage-name">transactions.valid</span>
+          <span class="stage-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </span>
+        </div>
+        <div class="stage-val" id="stValid">&mdash;</div>
         <div class="stage-sub">Schema &amp; rules OK</div>
       </div>
       <div class="stage-card dedup">
-        <div class="stage-name">transactions.deduped</div>
-        <div class="stage-val" id="stDeduped">0</div>
-        <div class="stage-sub" id="stDupDropped">0 duplicates dropped</div>
+        <div class="stage-top">
+          <span class="stage-name">transactions.deduped</span>
+          <span class="stage-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </span>
+        </div>
+        <div class="stage-val" id="stDeduped">&mdash;</div>
+        <div class="stage-sub" id="stDupDropped">Checking duplicates&hellip;</div>
       </div>
       <div class="stage-card silver">
-        <div class="stage-name">SILVER Enriched</div>
-        <div class="stage-val" id="stEnriched">0</div>
+        <div class="stage-top">
+          <span class="stage-name">SILVER Enriched</span>
+          <span class="stage-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7l9 5 9-5-9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>
+          </span>
+        </div>
+        <div class="stage-val" id="stEnriched">&mdash;</div>
         <div class="stage-sub">Geo &amp; risk scored</div>
       </div>
       <div class="stage-card late">
-        <div class="stage-name">transactions.late</div>
-        <div class="stage-val" id="stLate">0</div>
+        <div class="stage-top">
+          <span class="stage-name">transactions.late</span>
+          <span class="stage-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          </span>
+        </div>
+        <div class="stage-val" id="stLate">&mdash;</div>
         <div class="stage-sub">&gt;15 min watermark SLA</div>
       </div>
       <div class="stage-card dlq">
-        <div class="stage-name">transactions.dlq</div>
-        <div class="stage-val" id="stDlq">0</div>
+        <div class="stage-top">
+          <span class="stage-name">transactions.dlq</span>
+          <span class="stage-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m10.29 3.86-8.4 14.5A2 2 0 0 0 3.6 21h16.8a2 2 0 0 0 1.71-2.64l-8.4-14.5a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </span>
+        </div>
+        <div class="stage-val" id="stDlq">&mdash;</div>
         <div class="stage-sub">Syntax / rule / ref errors</div>
       </div>
     </section>
@@ -462,23 +690,23 @@
     <section class="kpi-grid">
       <div class="kpi-card">
         <div class="kpi-label">Gross Payment Volume</div>
-        <div class="kpi-value" id="kpiVolume">$0.00</div>
-        <div class="kpi-meta" id="kpiAvg">Avg ticket: $0.00</div>
+        <div class="kpi-value" id="kpiVolume">&mdash;</div>
+        <div class="kpi-meta" id="kpiAvg">Loading average ticket&hellip;</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">5-Min Velocity</div>
-        <div class="kpi-value" id="kpiVel5m">0 tx</div>
-        <div class="kpi-meta" id="kpiVel5mVol">$0.00 last 5 min</div>
+        <div class="kpi-value" id="kpiVel5m">&mdash;</div>
+        <div class="kpi-meta" id="kpiVel5mVol">Loading rolling volume&hellip;</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">High-Risk Flagged</div>
-        <div class="kpi-value" id="kpiHighRisk" style="color: var(--red);">0</div>
-        <div class="kpi-meta" id="kpiMedRisk">0 medium &middot; 0 low</div>
+        <div class="kpi-value danger" id="kpiHighRisk">&mdash;</div>
+        <div class="kpi-meta" id="kpiMedRisk">Loading tier breakdown&hellip;</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Out-of-State Activity</div>
-        <div class="kpi-value" id="kpiOos">0%</div>
-        <div class="kpi-meta" id="kpiOosCount">0 cross-state tx</div>
+        <div class="kpi-value" id="kpiOos">&mdash;</div>
+        <div class="kpi-meta" id="kpiOosCount">Loading cross-state share&hellip;</div>
       </div>
     </section>
 
@@ -552,9 +780,9 @@
     </section>
 
     <footer>
-      Built on <strong>1,000 customers</strong> &amp; <strong>250 merchants</strong> from the repo reference dataset &middot;
+      Built on <strong>1,000 customers</strong> &amp; <strong>250 merchants</strong> from the repository reference dataset &middot;
       Rule-based heuristic risk scoring (not a calibrated fraud probability) &middot;
-      <span id="refMeta"></span>
+      <span id="refMeta">Connecting&hellip;</span>
     </footer>
   </div>
 
@@ -586,9 +814,18 @@
 
     function initCharts() {
       if (typeof Chart === "undefined") return;
-      Chart.defaults.color = "#93a4c8";
-      Chart.defaults.borderColor = "rgba(36, 50, 85, 0.7)";
-      Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      Chart.defaults.color = "#64748b";
+      Chart.defaults.borderColor = "#eef2f7";
+      Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+
+      const tooltipStyle = {
+        backgroundColor: "#0f172a",
+        titleColor: "#f8fafc",
+        bodyColor: "#e2e8f0",
+        padding: 10,
+        cornerRadius: 8,
+        displayColors: true
+      };
 
       charts.timeline = new Chart(document.getElementById("timelineChart"), {
         type: "line",
@@ -597,18 +834,23 @@
           datasets: [{
             label: "Volume ($)",
             data: [],
-            borderColor: "#38bdf8",
-            backgroundColor: "rgba(56, 189, 248, 0.14)",
+            borderColor: "#2563eb",
+            backgroundColor: "rgba(37, 99, 235, 0.08)",
+            borderWidth: 2.2,
             fill: true,
             tension: 0.35,
-            pointRadius: 3
+            pointRadius: 3,
+            pointBackgroundColor: "#2563eb",
+            pointBorderColor: "#ffffff",
+            pointBorderWidth: 1.5
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
+          plugins: { legend: { display: false }, tooltip: tooltipStyle },
           scales: {
+            x: { grid: { display: false } },
             y: { beginAtZero: true, ticks: { callback: (v) => "$" + v } }
           }
         }
@@ -620,16 +862,20 @@
           labels: ["LOW", "MEDIUM", "HIGH"],
           datasets: [{
             data: [0, 0, 0],
-            backgroundColor: ["#22c55e", "#f59e0b", "#ef4444"],
-            borderColor: "#121a30",
-            borderWidth: 2
+            backgroundColor: ["#10b981", "#f59e0b", "#ef4444"],
+            borderColor: "#ffffff",
+            borderWidth: 3,
+            hoverOffset: 4
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          cutout: "62%",
-          plugins: { legend: { position: "bottom" } }
+          cutout: "66%",
+          plugins: {
+            legend: { position: "bottom", labels: { boxWidth: 12, padding: 14, color: "#475569" } },
+            tooltip: tooltipStyle
+          }
         }
       });
 
@@ -640,15 +886,19 @@
           datasets: [{
             label: "Volume ($)",
             data: [],
-            backgroundColor: "#a78bfa",
-            borderRadius: 6
+            backgroundColor: "#4f46e5",
+            borderRadius: 6,
+            maxBarThickness: 34
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: { y: { beginAtZero: true, ticks: { callback: (v) => "$" + v } } }
+          plugins: { legend: { display: false }, tooltip: tooltipStyle },
+          scales: {
+            x: { grid: { display: false } },
+            y: { beginAtZero: true, ticks: { callback: (v) => "$" + v } }
+          }
         }
       });
 
@@ -660,15 +910,19 @@
             label: "Rejections",
             data: [],
             backgroundColor: "#ef4444",
-            borderRadius: 6
+            borderRadius: 6,
+            maxBarThickness: 24
           }]
         },
         options: {
           indexAxis: "y",
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+          plugins: { legend: { display: false }, tooltip: tooltipStyle },
+          scales: {
+            x: { beginAtZero: true, ticks: { precision: 0 } },
+            y: { grid: { display: false } }
+          }
         }
       });
     }
@@ -723,7 +977,7 @@
         `<tr>${headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("")}</tr>`;
       document.getElementById("tableBody").innerHTML = rowsHtml.length
         ? rowsHtml.join("")
-        : `<tr><td colspan="${headers.length}" style="color:var(--muted);text-align:center;padding:24px;">No records yet</td></tr>`;
+        : `<tr><td colspan="${headers.length}" style="color:var(--muted);text-align:center;padding:28px;">No records yet</td></tr>`;
     }
 
     async function loadActiveTab() {
@@ -743,9 +997,9 @@
               <td class="mono">${escapeHtml(r.customer_id)} <span class="badge badge-info">${escapeHtml(r.customer_risk_level)}</span></td>
               <td>${escapeHtml(r.merchant_name)}</td>
               <td>${escapeHtml(r.merchant_category)}</td>
-              <td>${fmtMoney(r.amount)}</td>
+              <td><strong>${fmtMoney(r.amount)}</strong></td>
               <td>${r.distance_from_customer_home_km}</td>
-              <td>${r.customer_merchant_same_state ? "Same" : '<span style="color:var(--amber)">Out-of-state</span>'}</td>
+              <td>${r.customer_merchant_same_state ? "Same" : '<span class="oos-text">Out-of-state</span>'}</td>
               <td>${r.arrival_lag_seconds}</td>
               <td><strong>${r.risk_score}</strong></td>
               <td>${tierBadge(r.risk_tier)}</td>
@@ -762,7 +1016,7 @@
               <td>${tierBadge(r.risk_level)}</td>
               <td>${escapeHtml(r.home_city)}, ${escapeHtml(r.home_state)}</td>
               <td>${r.transaction_count}</td>
-              <td>${fmtMoney(r.total_payment_amount)}</td>
+              <td><strong>${fmtMoney(r.total_payment_amount)}</strong></td>
               <td>${fmtMoney(r.avg_payment_amount)}</td>
               <td>${r.unique_merchants}</td>
               <td>${r.out_of_state_transactions}</td>
@@ -780,7 +1034,7 @@
               <td>${escapeHtml(r.city)}, ${escapeHtml(r.state)}</td>
               <td>${tierBadge(r.merchant_risk_level)}</td>
               <td>${r.transaction_count}</td>
-              <td>${fmtMoney(r.gross_payment_volume)}</td>
+              <td><strong>${fmtMoney(r.gross_payment_volume)}</strong></td>
               <td>${fmtMoney(r.avg_transaction_amount)}</td>
               <td>${r.unique_customers}</td>
               <td>${r.high_risk_customer_transactions}</td>
@@ -809,7 +1063,7 @@
               <td class="mono">${escapeHtml(r.transaction_id)}</td>
               <td class="mono">${escapeHtml(r.customer_id)}</td>
               <td class="mono">${escapeHtml(r.merchant_id)}</td>
-              <td>${fmtMoney(r.amount)}</td>
+              <td><strong>${fmtMoney(r.amount)}</strong></td>
               <td>${fmtTime(r.event_time)}</td>
               <td>${fmtTime(r.processing_timestamp)}</td>
               <td><strong>${r.arrival_lag_seconds}s</strong></td>
