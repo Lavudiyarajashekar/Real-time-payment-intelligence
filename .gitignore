@@ -1,0 +1,52 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment / credentials
+.env
+.env.*
+!.env.example
+
+# Snowflake & cloud credentials
+secrets/
+*.p8
+*.pem
+*.key
+*.crt
+*.jks
+credentials.json
+service-account*.json
+
+# Terraform / local state
+*.tfstate
+*.tfstate.*
+*.tfvars
+
+# Connector configuration containing credentials
+connector/snowflake-sink.json
+
+# Spark state
+checkpoints/
+
+# Generated runtime data
+data/archive/
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Logs
+*.log
+logs/

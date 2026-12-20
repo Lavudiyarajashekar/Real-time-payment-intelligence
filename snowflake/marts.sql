@@ -1,0 +1,329 @@
+USE ROLE PAYMENT_ANALYTICS_ROLE;
+USE WAREHOUSE PAYMENT_ANALYTICS_WH;
+USE DATABASE PAYMENT_INTELLIGENCE;
+USE SCHEMA MARTS;
+
+
+CREATE OR REPLACE DYNAMIC TABLE MART_CUSTOMER_PROFILE
+
+    TARGET_LAG = '5 MINUTES'
+
+    WAREHOUSE = PAYMENT_ANALYTICS_WH
+
+    REFRESH_MODE = INCREMENTAL
+
+AS
+
+SELECT
+
+    CUSTOMER_ID,
+
+    MAX_BY(
+        CUSTOMER_SEGMENT,
+        EVENT_TIME
+    ) AS CURRENT_CUSTOMER_SEGMENT,
+
+    MAX_BY(
+        CUSTOMER_RISK_LEVEL,
+        EVENT_TIME
+    ) AS CURRENT_CUSTOMER_RISK_LEVEL,
+
+    MAX_BY(
+        CUSTOMER_HOME_CITY,
+        EVENT_TIME
+    ) AS HOME_CITY,
+
+    MAX_BY(
+        CUSTOMER_HOME_STATE,
+        EVENT_TIME
+    ) AS HOME_STATE,
+
+    COUNT(*) AS TRANSACTION_COUNT,
+
+    SUM(AMOUNT)::NUMBER(18,2)
+        AS TOTAL_PAYMENT_AMOUNT,
+
+    AVG(AMOUNT)::NUMBER(18,2)
+        AS AVG_PAYMENT_AMOUNT,
+
+    MAX(AMOUNT)::NUMBER(18,2)
+        AS MAX_PAYMENT_AMOUNT,
+
+    COUNT(DISTINCT MERCHANT_ID)
+        AS UNIQUE_MERCHANTS,
+
+    COUNT_IF(
+        CUSTOMER_MERCHANT_SAME_STATE = FALSE
+    ) AS OUT_OF_STATE_TRANSACTIONS,
+
+    AVG(
+        DISTANCE_FROM_CUSTOMER_HOME_KM
+    )::NUMBER(18,2)
+        AS AVG_DISTANCE_FROM_HOME_KM,
+
+    MAX(
+        DISTANCE_FROM_CUSTOMER_HOME_KM
+    )::NUMBER(18,2)
+        AS MAX_DISTANCE_FROM_HOME_KM,
+
+    MIN(EVENT_TIME)
+        AS FIRST_TRANSACTION_AT,
+
+    MAX(EVENT_TIME)
+        AS LAST_TRANSACTION_AT
+
+FROM PAYMENT_INTELLIGENCE.SILVER.SILVER_TRANSACTIONS
+
+GROUP BY CUSTOMER_ID;
+
+
+CREATE OR REPLACE DYNAMIC TABLE MART_MERCHANT_PROFILE
+
+    TARGET_LAG = '5 MINUTES'
+
+    WAREHOUSE = PAYMENT_ANALYTICS_WH
+
+    REFRESH_MODE = INCREMENTAL
+
+AS
+
+SELECT
+
+    MERCHANT_ID,
+
+    MAX_BY(
+        MERCHANT_NAME,
+        EVENT_TIME
+    ) AS MERCHANT_NAME,
+
+    MAX_BY(
+        MERCHANT_CATEGORY,
+        EVENT_TIME
+    ) AS MERCHANT_CATEGORY,
+
+    MAX_BY(
+        MERCHANT_CITY,
+        EVENT_TIME
+    ) AS MERCHANT_CITY,
+
+    MAX_BY(
+        MERCHANT_STATE,
+        EVENT_TIME
+    ) AS MERCHANT_STATE,
+
+    MAX_BY(
+        MERCHANT_RISK_LEVEL,
+        EVENT_TIME
+    ) AS MERCHANT_RISK_LEVEL,
+
+    COUNT(*) AS TRANSACTION_COUNT,
+
+    SUM(AMOUNT)::NUMBER(18,2)
+        AS GROSS_PAYMENT_VOLUME,
+
+    AVG(AMOUNT)::NUMBER(18,2)
+        AS AVG_TRANSACTION_AMOUNT,
+
+    MAX(AMOUNT)::NUMBER(18,2)
+        AS MAX_TRANSACTION_AMOUNT,
+
+    COUNT(DISTINCT CUSTOMER_ID)
+        AS UNIQUE_CUSTOMERS,
+
+    COUNT_IF(
+        CUSTOMER_RISK_LEVEL = 'HIGH'
+    ) AS HIGH_RISK_CUSTOMER_TRANSACTIONS,
+
+    COUNT_IF(
+        CUSTOMER_MERCHANT_SAME_STATE = FALSE
+    ) AS OUT_OF_STATE_CUSTOMER_TRANSACTIONS,
+
+    AVG(
+        DISTANCE_FROM_MERCHANT_KM
+    )::NUMBER(18,2)
+        AS AVG_DISTANCE_FROM_MERCHANT_KM,
+
+    MIN(EVENT_TIME)
+        AS FIRST_TRANSACTION_AT,
+
+    MAX(EVENT_TIME)
+        AS LAST_TRANSACTION_AT
+
+FROM PAYMENT_INTELLIGENCE.SILVER.SILVER_TRANSACTIONS
+
+GROUP BY MERCHANT_ID;
+
+
+CREATE OR REPLACE DYNAMIC TABLE MART_PAYMENT_RISK
+
+    TARGET_LAG = '5 MINUTES'
+
+    WAREHOUSE = PAYMENT_ANALYTICS_WH
+
+    REFRESH_MODE = INCREMENTAL
+
+AS
+
+WITH SCORED AS (
+
+    SELECT
+
+        TRANSACTION_ID,
+        RUN_ID,
+
+        CUSTOMER_ID,
+        MERCHANT_ID,
+
+        AMOUNT,
+        CURRENCY,
+
+        EVENT_TIME,
+
+        CUSTOMER_SEGMENT,
+        CUSTOMER_RISK_LEVEL,
+
+        MERCHANT_NAME,
+        MERCHANT_CATEGORY,
+        MERCHANT_RISK_LEVEL,
+
+        CUSTOMER_MERCHANT_SAME_STATE,
+
+        DISTANCE_FROM_CUSTOMER_HOME_KM,
+
+        ARRIVAL_LAG_SECONDS,
+
+        IFF(
+            AMOUNT >= 500,
+            TRUE,
+            FALSE
+        ) AS HIGH_AMOUNT_FLAG,
+
+        IFF(
+            CUSTOMER_MERCHANT_SAME_STATE = FALSE,
+            TRUE,
+            FALSE
+        ) AS OUT_OF_STATE_FLAG,
+
+        IFF(
+            DISTANCE_FROM_CUSTOMER_HOME_KM >= 300,
+            TRUE,
+            FALSE
+        ) AS DISTANCE_ANOMALY_FLAG,
+
+        IFF(
+            CUSTOMER_RISK_LEVEL = 'HIGH',
+            TRUE,
+            FALSE
+        ) AS HIGH_RISK_CUSTOMER_FLAG,
+
+        IFF(
+            MERCHANT_RISK_LEVEL = 'HIGH',
+            TRUE,
+            FALSE
+        ) AS HIGH_RISK_MERCHANT_FLAG,
+
+        LEAST(
+
+            100,
+
+            CASE
+
+                WHEN CUSTOMER_RISK_LEVEL = 'HIGH'
+                    THEN 30
+
+                WHEN CUSTOMER_RISK_LEVEL = 'MEDIUM'
+                    THEN 15
+
+                ELSE 0
+
+            END
+
+            +
+
+            CASE
+
+                WHEN MERCHANT_RISK_LEVEL = 'HIGH'
+                    THEN 25
+
+                WHEN MERCHANT_RISK_LEVEL = 'MEDIUM'
+                    THEN 10
+
+                ELSE 0
+
+            END
+
+            +
+
+            CASE
+
+                WHEN AMOUNT >= 1000
+                    THEN 20
+
+                WHEN AMOUNT >= 500
+                    THEN 10
+
+                ELSE 0
+
+            END
+
+            +
+
+            IFF(
+                CUSTOMER_MERCHANT_SAME_STATE = FALSE,
+                10,
+                0
+            )
+
+            +
+
+            CASE
+
+                WHEN DISTANCE_FROM_CUSTOMER_HOME_KM >= 1000
+                    THEN 10
+
+                WHEN DISTANCE_FROM_CUSTOMER_HOME_KM >= 300
+                    THEN 5
+
+                ELSE 0
+
+            END
+
+            +
+
+            IFF(
+                ARRIVAL_LAG_SECONDS > 300,
+                5,
+                0
+            )
+
+        ) AS RISK_SCORE,
+
+        KAFKA_PARTITION,
+        KAFKA_OFFSET,
+
+        SNOWFLAKE_INGESTED_AT
+
+    FROM PAYMENT_INTELLIGENCE.SILVER.SILVER_TRANSACTIONS
+
+)
+
+SELECT
+
+    *,
+
+    CASE
+
+        WHEN RISK_SCORE >= 50
+            THEN 'HIGH'
+
+        WHEN RISK_SCORE >= 25
+            THEN 'MEDIUM'
+
+        ELSE 'LOW'
+
+    END AS RISK_TIER
+
+FROM SCORED;
+
+
+

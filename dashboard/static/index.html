@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Real-Time Payment Risk &amp; Transaction Intelligence</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a30;
+      --panel-alt: #17213d;
+      --border: #243255;
+      --text: #e6ecf8;
+      --muted: #93a4c8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a78bfa;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #162244 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 20px 20px 44px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .title-block h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .title-block p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 3px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #86efac;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.25);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    .btn {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      background: #1d2b50;
+    }
+
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #bae6fd;
+    }
+
+    .btn-warn {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fde68a;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fecaca;
+    }
+
+    .sim-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+    }
+
+    .sim-bar .label {
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .sim-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pipeline-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stage-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 3px;
+      background: var(--accent);
+    }
+
+    .stage-card.dlq::before { background: var(--red); }
+    .stage-card.late::before { background: var(--amber); }
+    .stage-card.dedup::before { background: var(--purple); }
+    .stage-card.silver::before { background: var(--green); }
+
+    .stage-name {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .stage-val {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+
+    .stage-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 16px;
+    }
+
+    .kpi-label {
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 700;
+      margin-top: 4px;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .charts-grid-secondary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 960px) {
+      .charts-grid, .charts-grid-secondary {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .panel-title {
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+
+    .panel-sub {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 230px;
+      width: 100%;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    select {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 410px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    th, td {
+      padding: 9px 11px;
+      text-align: left;
+      border-bottom: 1px solid rgba(36, 50, 85, 0.7);
+      white-space: nowrap;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: #16213d;
+      color: var(--muted);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      z-index: 1;
+    }
+
+    tr:hover td {
+      background: rgba(56, 189, 248, 0.05);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .badge-high { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .badge-medium { background: rgba(245, 158, 11, 0.18); color: #fde68a; }
+    .badge-low { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+    .badge-info { background: rgba(56, 189, 248, 0.16); color: #bae6fd; }
+
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem; }
+
+    .toast {
+      font-size: 0.78rem;
+      color: #86efac;
+      min-height: 1.2em;
+    }
+
+    footer {
+      margin-top: 22px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-block">
+        <h1>Real-Time Payment Risk &amp; Transaction Intelligence</h1>
+        <p>Live streaming simulator mirroring Apache Kafka &rarr; Spark Structured Streaming &rarr; Snowflake marts</p>
+      </div>
+      <div class="header-actions">
+        <span class="live-pill"><span class="live-dot"></span><span id="runIdLabel">LIVE</span></span>
+        <a class="btn" href="/api/export/risk.csv">Export Risk CSV</a>
+        <a class="btn" href="/docs" target="_blank" rel="noopener">OpenAPI Docs</a>
+      </div>
+    </header>
+
+    <div class="sim-bar">
+      <div>
+        <span class="label">Inject Test Events</span>
+        <div class="toast" id="simToast">Ready &mdash; auto-stream runs every few seconds</div>
+      </div>
+      <div class="sim-buttons">
+        <button class="btn btn-primary" onclick="inject('auto', 10)">+10 Mixed Burst</button>
+        <button class="btn" onclick="inject('normal', 1)">+ Normal Tx</button>
+        <button class="btn" onclick="inject('duplicate', 1)">+ Duplicate</button>
+        <button class="btn btn-warn" onclick="inject('late', 1)">+ Late Event</button>
+        <button class="btn btn-danger" onclick="inject('invalid', 1)">+ Business Invalid</button>
+        <button class="btn btn-danger" onclick="inject('malformed', 1)">+ Malformed JSON</button>
+        <button class="btn btn-danger" onclick="inject('unknown_ref', 1)">+ Unknown Customer</button>
+      </div>
+    </div>
+
+    <section class="pipeline-strip">
+      <div class="stage-card">
+        <div class="stage-name">transactions.raw</div>
+        <div class="stage-val" id="stRaw">0</div>
+        <div class="stage-sub">Kafka ingested</div>
+      </div>
+      <div class="stage-card">
+        <div class="stage-name">transactions.valid</div>
+        <div class="stage-val" id="stValid">0</div>
+        <div class="stage-sub">Schema &amp; rules OK</div>
+      </div>
+      <div class="stage-card dedup">
+        <div class="stage-name">transactions.deduped</div>
+        <div class="stage-val" id="stDeduped">0</div>
+        <div class="stage-sub" id="stDupDropped">0 duplicates dropped</div>
+      </div>
+      <div class="stage-card silver">
+        <div class="stage-name">SILVER Enriched</div>
+        <div class="stage-val" id="stEnriched">0</div>
+        <div class="stage-sub">Geo &amp; risk scored</div>
+      </div>
+      <div class="stage-card late">
+        <div class="stage-name">transactions.late</div>
+        <div class="stage-val" id="stLate">0</div>
+        <div class="stage-sub">&gt;15 min watermark SLA</div>
+      </div>
+      <div class="stage-card dlq">
+        <div class="stage-name">transactions.dlq</div>
+        <div class="stage-val" id="stDlq">0</div>
+        <div class="stage-sub">Syntax / rule / ref errors</div>
+      </div>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Gross Payment Volume</div>
+        <div class="kpi-value" id="kpiVolume">$0.00</div>
+        <div class="kpi-meta" id="kpiAvg">Avg ticket: $0.00</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">5-Min Velocity</div>
+        <div class="kpi-value" id="kpiVel5m">0 tx</div>
+        <div class="kpi-meta" id="kpiVel5mVol">$0.00 last 5 min</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">High-Risk Flagged</div>
+        <div class="kpi-value" id="kpiHighRisk" style="color: var(--red);">0</div>
+        <div class="kpi-meta" id="kpiMedRisk">0 medium &middot; 0 low</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Out-of-State Activity</div>
+        <div class="kpi-value" id="kpiOos">0%</div>
+        <div class="kpi-meta" id="kpiOosCount">0 cross-state tx</div>
+      </div>
+    </section>
+
+    <section class="charts-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Transaction Volume Timeline (per minute)</div>
+            <div class="panel-sub">Enriched SILVER payments grouped by event-time minute bucket</div>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="timelineChart"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Risk Tier Distribution</div>
+            <div class="panel-sub">Explainable 0&ndash;100 rule-based score</div>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="riskChart"></canvas></div>
+      </div>
+    </section>
+
+    <section class="charts-grid-secondary">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Volume by Merchant Category</div>
+            <div class="panel-sub">Derived from enriched reference data</div>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="categoryChart"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">DLQ Rejection Reasons</div>
+            <div class="panel-sub">Syntax, business-rule, and reference-data rejections</div>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="dlqChart"></canvas></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div class="tabs">
+          <button class="tab active" data-tab="risk" onclick="switchTab('risk')">Payment Risk Mart</button>
+          <button class="tab" data-tab="customers" onclick="switchTab('customers')">Customer Mart</button>
+          <button class="tab" data-tab="merchants" onclick="switchTab('merchants')">Merchant Mart</button>
+          <button class="tab" data-tab="dlq" onclick="switchTab('dlq')">DLQ Audit Log</button>
+          <button class="tab" data-tab="late" onclick="switchTab('late')">Late Events</button>
+        </div>
+        <div class="filter-row" id="riskFilterWrap">
+          <label for="tierFilter" class="panel-sub">Tier:</label>
+          <select id="tierFilter" onchange="loadActiveTab()">
+            <option value="">All Tiers</option>
+            <option value="HIGH">HIGH (&ge;50)</option>
+            <option value="MEDIUM">MEDIUM (25&ndash;49)</option>
+            <option value="LOW">LOW (&lt;25)</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="dataTable">
+          <thead id="tableHead"></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      Built on <strong>1,000 customers</strong> &amp; <strong>250 merchants</strong> from the repo reference dataset &middot;
+      Rule-based heuristic risk scoring (not a calibrated fraud probability) &middot;
+      <span id="refMeta"></span>
+    </footer>
+  </div>
+
+  <script>
+    let activeTab = "risk";
+    const charts = {};
+
+    const fmtMoney = (v) =>
+      new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(v || 0));
+
+    const fmtTime = (iso) => {
+      if (!iso) return "-";
+      const d = new Date(iso);
+      return isNaN(d.getTime()) ? iso : d.toLocaleTimeString();
+    };
+
+    const escapeHtml = (str) =>
+      String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+
+    const tierBadge = (tier) => {
+      const t = String(tier || "LOW").toUpperCase();
+      const cls = t === "HIGH" ? "badge-high" : t === "MEDIUM" ? "badge-medium" : "badge-low";
+      return `<span class="badge ${cls}">${escapeHtml(t)}</span>`;
+    };
+
+    function initCharts() {
+      if (typeof Chart === "undefined") return;
+      Chart.defaults.color = "#93a4c8";
+      Chart.defaults.borderColor = "rgba(36, 50, 85, 0.7)";
+      Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+
+      charts.timeline = new Chart(document.getElementById("timelineChart"), {
+        type: "line",
+        data: {
+          labels: [],
+          datasets: [{
+            label: "Volume ($)",
+            data: [],
+            borderColor: "#38bdf8",
+            backgroundColor: "rgba(56, 189, 248, 0.14)",
+            fill: true,
+            tension: 0.35,
+            pointRadius: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, ticks: { callback: (v) => "$" + v } }
+          }
+        }
+      });
+
+      charts.risk = new Chart(document.getElementById("riskChart"), {
+        type: "doughnut",
+        data: {
+          labels: ["LOW", "MEDIUM", "HIGH"],
+          datasets: [{
+            data: [0, 0, 0],
+            backgroundColor: ["#22c55e", "#f59e0b", "#ef4444"],
+            borderColor: "#121a30",
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "62%",
+          plugins: { legend: { position: "bottom" } }
+        }
+      });
+
+      charts.category = new Chart(document.getElementById("categoryChart"), {
+        type: "bar",
+        data: {
+          labels: [],
+          datasets: [{
+            label: "Volume ($)",
+            data: [],
+            backgroundColor: "#a78bfa",
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { callback: (v) => "$" + v } } }
+        }
+      });
+
+      charts.dlq = new Chart(document.getElementById("dlqChart"), {
+        type: "bar",
+        data: {
+          labels: [],
+          datasets: [{
+            label: "Rejections",
+            data: [],
+            backgroundColor: "#ef4444",
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+      });
+    }
+
+    function updateSummaryUI(s) {
+      document.getElementById("runIdLabel").textContent = s.run_id;
+      document.getElementById("refMeta").textContent = `Updated ${fmtTime(s.updated_at)}`;
+
+      const p = s.pipeline_counts;
+      document.getElementById("stRaw").textContent = p.raw.toLocaleString();
+      document.getElementById("stValid").textContent = p.valid.toLocaleString();
+      document.getElementById("stDeduped").textContent = p.deduped.toLocaleString();
+      document.getElementById("stDupDropped").textContent = `${p.duplicates_dropped} duplicates dropped`;
+      document.getElementById("stEnriched").textContent = p.enriched.toLocaleString();
+      document.getElementById("stLate").textContent = p.late.toLocaleString();
+      document.getElementById("stDlq").textContent = p.dlq.toLocaleString();
+
+      const k = s.kpis;
+      document.getElementById("kpiVolume").textContent = fmtMoney(k.gross_volume);
+      document.getElementById("kpiAvg").textContent = `Avg ticket: ${fmtMoney(k.avg_transaction_amount)}`;
+      document.getElementById("kpiVel5m").textContent = `${k.velocity_5m_count} tx`;
+      document.getElementById("kpiVel5mVol").textContent = `${fmtMoney(k.velocity_5m_volume)} last 5 min`;
+      document.getElementById("kpiHighRisk").textContent = s.risk_tiers.HIGH.toLocaleString();
+      document.getElementById("kpiMedRisk").textContent = `${s.risk_tiers.MEDIUM} medium · ${s.risk_tiers.LOW} low`;
+      document.getElementById("kpiOos").textContent = `${k.out_of_state_pct}%`;
+      document.getElementById("kpiOosCount").textContent = `${k.out_of_state_count} cross-state tx`;
+
+      if (charts.timeline) {
+        charts.timeline.data.labels = s.timeline.map((t) => t.bucket);
+        charts.timeline.data.datasets[0].data = s.timeline.map((t) => t.volume);
+        charts.timeline.update("none");
+      }
+      if (charts.risk) {
+        charts.risk.data.datasets[0].data = [s.risk_tiers.LOW, s.risk_tiers.MEDIUM, s.risk_tiers.HIGH];
+        charts.risk.update("none");
+      }
+      if (charts.category) {
+        charts.category.data.labels = s.top_categories.map((c) => c.category);
+        charts.category.data.datasets[0].data = s.top_categories.map((c) => c.volume);
+        charts.category.update("none");
+      }
+      if (charts.dlq) {
+        const reasons = s.dlq_reasons.length ? s.dlq_reasons : [{ reason: "No DLQ events yet", count: 0 }];
+        charts.dlq.data.labels = reasons.map((r) => r.reason);
+        charts.dlq.data.datasets[0].data = reasons.map((r) => r.count);
+        charts.dlq.update("none");
+      }
+    }
+
+    function renderTable(headers, rowsHtml) {
+      document.getElementById("tableHead").innerHTML =
+        `<tr>${headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("")}</tr>`;
+      document.getElementById("tableBody").innerHTML = rowsHtml.length
+        ? rowsHtml.join("")
+        : `<tr><td colspan="${headers.length}" style="color:var(--muted);text-align:center;padding:24px;">No records yet</td></tr>`;
+    }
+
+    async function loadActiveTab() {
+      const filterWrap = document.getElementById("riskFilterWrap");
+      filterWrap.style.display = activeTab === "risk" ? "flex" : "none";
+
+      if (activeTab === "risk") {
+        const tier = document.getElementById("tierFilter").value;
+        const url = `/api/marts/risk?limit=60${tier ? `&tier=${encodeURIComponent(tier)}` : ""}`;
+        const rows = await (await fetch(url)).json();
+        renderTable(
+          ["Tx ID", "Time", "Customer", "Merchant", "Category", "Amount", "Home Dist (km)", "State Match", "Lag (s)", "Score", "Tier"],
+          rows.map((r) => `
+            <tr>
+              <td class="mono">${escapeHtml(r.transaction_id)}</td>
+              <td>${fmtTime(r.event_time)}</td>
+              <td class="mono">${escapeHtml(r.customer_id)} <span class="badge badge-info">${escapeHtml(r.customer_risk_level)}</span></td>
+              <td>${escapeHtml(r.merchant_name)}</td>
+              <td>${escapeHtml(r.merchant_category)}</td>
+              <td>${fmtMoney(r.amount)}</td>
+              <td>${r.distance_from_customer_home_km}</td>
+              <td>${r.customer_merchant_same_state ? "Same" : '<span style="color:var(--amber)">Out-of-state</span>'}</td>
+              <td>${r.arrival_lag_seconds}</td>
+              <td><strong>${r.risk_score}</strong></td>
+              <td>${tierBadge(r.risk_tier)}</td>
+            </tr>`)
+        );
+      } else if (activeTab === "customers") {
+        const rows = await (await fetch("/api/marts/customers?limit=40")).json();
+        renderTable(
+          ["Customer", "Segment", "Risk", "Home", "Tx Count", "Total Spend", "Avg Spend", "Merchants", "Out-of-State", "Max Dist (km)"],
+          rows.map((r) => `
+            <tr>
+              <td class="mono">${escapeHtml(r.customer_id)}</td>
+              <td>${escapeHtml(r.segment)}</td>
+              <td>${tierBadge(r.risk_level)}</td>
+              <td>${escapeHtml(r.home_city)}, ${escapeHtml(r.home_state)}</td>
+              <td>${r.transaction_count}</td>
+              <td>${fmtMoney(r.total_payment_amount)}</td>
+              <td>${fmtMoney(r.avg_payment_amount)}</td>
+              <td>${r.unique_merchants}</td>
+              <td>${r.out_of_state_transactions}</td>
+              <td>${r.max_distance_from_home_km}</td>
+            </tr>`)
+        );
+      } else if (activeTab === "merchants") {
+        const rows = await (await fetch("/api/marts/merchants?limit=40")).json();
+        renderTable(
+          ["Merchant", "Category", "Location", "Risk", "Tx Count", "Gross Volume", "Avg Tx", "Customers", "High-Risk Cust Tx"],
+          rows.map((r) => `
+            <tr>
+              <td><span class="mono">${escapeHtml(r.merchant_id)}</span> ${escapeHtml(r.merchant_name)}</td>
+              <td>${escapeHtml(r.merchant_category)}</td>
+              <td>${escapeHtml(r.city)}, ${escapeHtml(r.state)}</td>
+              <td>${tierBadge(r.merchant_risk_level)}</td>
+              <td>${r.transaction_count}</td>
+              <td>${fmtMoney(r.gross_payment_volume)}</td>
+              <td>${fmtMoney(r.avg_transaction_amount)}</td>
+              <td>${r.unique_customers}</td>
+              <td>${r.high_risk_customer_transactions}</td>
+            </tr>`)
+        );
+      } else if (activeTab === "dlq") {
+        const rows = await (await fetch("/api/dlq?limit=50")).json();
+        renderTable(
+          ["DLQ Event ID", "Time", "Stage", "Type", "Reason", "Raw Payload Preview"],
+          rows.map((r) => `
+            <tr>
+              <td class="mono">${escapeHtml(r.dlq_event_id)}</td>
+              <td>${fmtTime(r.rejected_at)}</td>
+              <td><span class="badge badge-info">${escapeHtml(r.pipeline_stage)}</span></td>
+              <td><span class="badge badge-high">${escapeHtml(r.rejection_type)}</span></td>
+              <td class="mono">${escapeHtml(r.rejection_reason)}</td>
+              <td class="mono">${escapeHtml(r.raw_payload)}</td>
+            </tr>`)
+        );
+      } else if (activeTab === "late") {
+        const rows = await (await fetch("/api/late?limit=50")).json();
+        renderTable(
+          ["Tx ID", "Customer", "Merchant", "Amount", "Event Time", "Processed At", "Lag (s)", "Reason"],
+          rows.map((r) => `
+            <tr>
+              <td class="mono">${escapeHtml(r.transaction_id)}</td>
+              <td class="mono">${escapeHtml(r.customer_id)}</td>
+              <td class="mono">${escapeHtml(r.merchant_id)}</td>
+              <td>${fmtMoney(r.amount)}</td>
+              <td>${fmtTime(r.event_time)}</td>
+              <td>${fmtTime(r.processing_timestamp)}</td>
+              <td><strong>${r.arrival_lag_seconds}s</strong></td>
+              <td class="mono">${escapeHtml(r.late_reason)}</td>
+            </tr>`)
+        );
+      }
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll(".tab").forEach((el) => {
+        el.classList.toggle("active", el.dataset.tab === tab);
+      });
+      loadActiveTab();
+    }
+
+    async function refresh() {
+      try {
+        const res = await fetch("/api/summary");
+        if (!res.ok) return;
+        const summary = await res.json();
+        updateSummaryUI(summary);
+        await loadActiveTab();
+      } catch (err) {
+        console.error("Refresh failed:", err);
+      }
+    }
+
+    async function inject(eventType, count) {
+      const toast = document.getElementById("simToast");
+      try {
+        const res = await fetch("/api/simulate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ event_type: eventType, count })
+        });
+        const data = await res.json();
+        updateSummaryUI(data.summary);
+        await loadActiveTab();
+        const outcomes = data.results.map((r) => r.outcome).join(", ");
+        toast.textContent = `Injected ${data.injected} "${eventType}" event(s) -> ${outcomes}`;
+      } catch (err) {
+        toast.textContent = `Failed to inject event: ${err}`;
+      }
+    }
+
+    initCharts();
+    refresh();
+    setInterval(refresh, 3000);
+  </script>
+</body>
+</html>

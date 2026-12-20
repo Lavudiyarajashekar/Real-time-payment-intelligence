@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install web dependencies
+        run: pip install -r requirements-web.txt
+
+      - name: Compile-check all Python files
+        run: python -m compileall -q producer spark dashboard tests
+
+      - name: Validate JSON configs and reference datasets
+        run: |
+          python -c "import json, pathlib; [json.loads(p.read_text(encoding='utf-8')) for p in [pathlib.Path('connector/snowflake-sink.example.json'), pathlib.Path('data/customers/customers.json'), pathlib.Path('data/merchants/merchants.json')]]"
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Check no .env or private keys committed
+        run: |
+          if git ls-files | grep -E '(^|/)\.env($|\.)|\.(p8|pem|key)$' | grep -v '\.env\.example$'; then
+            echo "ERROR: Sensitive file detected in git index!"
+            exit 1
+          fi

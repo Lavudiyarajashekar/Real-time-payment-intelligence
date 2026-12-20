@@ -1,0 +1,23 @@
+{
+  "name": "snowflake-payment-intelligence-sink",
+  "config": {
+    "connector.class": "com.snowflake.kafka.connector.SnowflakeSinkConnector",
+    "tasks.max": "2",
+    "topics": "transactions.enriched,customer.metrics.5m,customer.metrics.1h,customer.metrics.24h,merchant.metrics.5m,transactions.dlq,transactions.late",
+    "snowflake.topic2table.map": "transactions.enriched:RAW_TRANSACTIONS,customer.metrics.5m:RAW_CUSTOMER_METRICS_5M,customer.metrics.1h:RAW_CUSTOMER_METRICS_1H,customer.metrics.24h:RAW_CUSTOMER_METRICS_24H,merchant.metrics.5m:RAW_MERCHANT_METRICS_5M,transactions.dlq:RAW_DLQ_EVENTS,transactions.late:RAW_LATE_TRANSACTIONS",
+    "snowflake.url.name": "<YOUR_SNOWFLAKE_ACCOUNT>.snowflakecomputing.com:443",
+    "snowflake.user.name": "PAYMENT_KAFKA_USER",
+    "snowflake.private.key": "<SINGLE_LINE_BASE64_PKCS8_PRIVATE_KEY>",
+    "snowflake.private.key.passphrase": "<OPTIONAL_PASSPHRASE>",
+    "snowflake.database.name": "PAYMENT_INTELLIGENCE",
+    "snowflake.schema.name": "RAW",
+    "snowflake.role.name": "PAYMENT_KAFKA_ROLE",
+    "snowflake.ingestion.method": "SNOWPIPE_STREAMING",
+    "snowflake.enable.schematization": "false",
+    "key.converter": "org.apache.kafka.connect.storage.StringConverter",
+    "value.converter": "com.snowflake.kafka.connector.records.SnowflakeJsonConverter",
+    "errors.tolerance": "all",
+    "errors.deadletterqueue.topic.name": "connect.dlq",
+    "errors.deadletterqueue.context.headers.enable": "true"
+  }
+}
